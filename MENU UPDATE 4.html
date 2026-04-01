@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Premium Dashboard - ISC NETWORK</title>
+    <style>
+        :root {
+            --primary-red: #ff3131;
+            --dark-bg: #0d0d0d;
+            --card-bg: #151515;
+        }
+
+        /* Tùy chỉnh thanh dịch Google cho đẹp */
+        .goog-te-banner-frame.skiptranslate { display: none !important; }
+        body { top: 0px !important; }
+        #google_translate_element { margin-bottom: 0; }
+        .goog-te-gadget-simple {
+            background-color: #222 !important;
+            border: 1px solid var(--primary-red) !important;
+            padding: 8px !important;
+            border-radius: 10px !important;
+            font-size: 12px !important;
+        }
+        .goog-te-gadget-simple span { color: #fff !important; }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--dark-bg);
+            background-image: radial-gradient(circle at center, #250a0a 0%, #0d0d0d 100%);
+            min-height: 100vh; margin: 0; padding: 20px 10px;
+            display: flex; flex-direction: column; align-items: center; color: #ffffff;
+        }
+
+        h1.main-title {
+            font-size: 1.8rem; font-weight: 900; text-transform: uppercase;
+            letter-spacing: 3px; margin-bottom: 30px; text-shadow: 0 0 15px rgba(255, 49, 49, 0.7);
+        }
+
+        .dashboard-grid {
+            width: 100%; max-width: 450px; display: flex; flex-direction: column; gap: 20px; z-index: 10;
+        }
+
+        .menu-card {
+            background: var(--card-bg); padding: 2px; border-radius: 20px;
+            position: relative; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            background: linear-gradient(var(--card-bg), var(--card-bg)) padding-box,
+                        linear-gradient(45deg, red, orange, yellow, green, blue, indigo, violet) border-box;
+            border: 3px solid transparent; animation: rainbow-border 4s linear infinite;
+        }
+
+        @keyframes rainbow-border {
+            0% { filter: hue-rotate(0deg); }
+            100% { filter: hue-rotate(360deg); }
+        }
+
+        .card-inner { background: var(--card-bg); padding: 20px; border-radius: 17px; }
+
+        body.iframe-active .dashboard-grid, body.iframe-active .main-title { display: none; }
+
+        /* Iframe Viewport */
+        #iframe-wrapper {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 1000; background: #000; flex-direction: column;
+        }
+        body.iframe-active #iframe-wrapper { display: flex; }
+        
+        iframe { flex-grow: 1; width: 100%; border: none; background: white; }
+
+        /* Control Bar */
+        .iframe-controls {
+            height: 70px; background: #111; display: flex;
+            justify-content: center; align-items: center;
+            border-top: 1px solid #333; padding: 10px; gap: 15px;
+        }
+
+        #back-btn {
+            position: fixed; top: 15px; left: 15px; z-index: 1001;
+            padding: 10px 15px; background: var(--primary-red);
+            color: white; border-radius: 8px; cursor: pointer;
+            font-weight: bold; display: none; border: none;
+        }
+        body.iframe-active #back-btn { display: block; }
+
+        .section-label {
+            font-size: 0.8rem; font-weight: 800; color: var(--primary-red);
+            margin-bottom: 12px; display: block; text-transform: uppercase;
+        }
+
+        .custom-select {
+            width: 100%; padding: 14px; font-size: 14px; font-weight: 600;
+            border: 1px solid #333; border-radius: 12px; background: #0a0a0a;
+            color: #fff; outline: none; appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23ff3131' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat; background-position: right 15px center; cursor: pointer;
+        }
+
+        .visitor-counter { font-size: 0.7rem; color: #666; margin-top: 10px; display: block; text-align: right; }
+        .visitor-counter span { color: var(--primary-red); }
+
+        .bubbles-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+        .bubble {
+            position: absolute; bottom: -100px; background: rgba(255, 49, 49, 0.08);
+            border-radius: 50%; animation: rise 12s infinite linear; padding: 8px;
+            color: rgba(255,255,255,0.2); font-size: 10px;
+        }
+        @keyframes rise {
+            0% { transform: translateY(0); opacity: 0; }
+            100% { transform: translateY(-110vh); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+<h1 class="main-title">ISC NETWORK</h1>
+
+<button id="back-btn" onclick="closeIframe()">⬅ MENU</button>
+
+<div id="iframe-wrapper">
+    <iframe id="content-frame" name="content-frame" src=""></iframe>
+    <div class="iframe-controls">
+        <div id="google_translate_element"></div>
+    </div>
+</div>
+
+<div class="bubbles-container" id="bubble-box"></div>
+
+<div class="dashboard-grid">
+    <div class="menu-card">
+        <div class="card-inner">
+            <span class="section-label">📷 HÌNH ẢNH & TIỆN ÍCH</span>
+            <select class="custom-select" id="select-1" onchange="handleSelectChange(this)">
+                <option value="">-- CHỌN TRUY CẬP --</option>
+                <option value="https://taogaming-hinhanh-freefire.edgeone.app/">XEM HÌNH ẢNH DÁN LINK</option>
+                <option value="https://taogaming-iditem-freefire.edgeone.app/">XEM HÌNH ẢNH VẬT PHẨM</option>
+                <option value="https://tool-xemtruocob.edgeone.app/">XEM TRƯỚC OB</option>
+            </select>
+            <div class="visitor-counter" id="counter-1">Lượt truy cập: <span>0</span></div>
+        </div>
+    </div>
+
+    <div class="menu-card">
+        <div class="card-inner">
+            <span class="section-label">🎬 CÔNG CỤ EDIT</span>
+            <select class="custom-select" id="select-2" onchange="handleSelectChange(this)">
+                <option value="">-- CHỌN TRUY CẬP --</option>
+                <option value="https://taogaming-anhnet.edgeone.app/">CHỈNH ẢNH NÉT</option>
+                <option value="https://isctgm-videohd.edgeone.app/">CHỈNH VIDEO NÉT</option>
+                <option value="https://chuyenvideo-thanhamthanh-isc.edgeone.app/">VIDEO SANG MP3</option>
+                <option value="https://chinhvideo4k-isc.edgeone.app/">CHỈNH VIDEO 4K</option>
+            </select>
+            <div class="visitor-counter" id="counter-2">Lượt truy cập: <span>0</span></div>
+        </div>
+    </div>
+
+    <div class="menu-card">
+        <div class="card-inner">
+            <span class="section-label">⚙️ HỆ THỐNG FF</span>
+            <select class="custom-select" id="select-3" onchange="handleSelectChange(this)">
+                <option value="">-- CHỌN TRUY CẬP --</option>
+                <option value="https://proposed-plum-mj77nlpxah.edgeone.app/">TẠO HỒ SƠ</option>
+                <option value="https://isctgm-itemff.edgeone.app/">NHẬP ID VẬT PHẨM</option>
+                <option value="https://isc-checkband-ff.edgeone.app/">CHECK BAND FF</option>
+                <option value="https://macxtools.vercel.app/WishlistManager/">GẮN DSMM FF</option>
+            </select>
+            <div class="visitor-counter" id="counter-3">Lượt truy cập: <span>0</span></div>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+    function googleTranslateElementInit() {
+        new google.translate.TranslateElement({
+            pageLanguage: 'auto', 
+            includedLanguages: 'vi,en', 
+            layout: google.translate.TranslateElement.InlineLayout.SIMPLE
+        }, 'google_translate_element');
+    }
+</script>
+<script type="text/javascript" src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+
+<script>
+    const iframe = document.getElementById('content-frame');
+
+    function loadUrl(url) {
+        if(!url) return;
+        document.body.classList.add('iframe-active');
+        iframe.src = url; // Load link trực tiếp để không bị lỗi trắng trang
+        localStorage.setItem('currentIframeUrl', url);
+    }
+
+    function closeIframe() {
+        iframe.src = 'about:blank';
+        document.body.classList.remove('iframe-active');
+        localStorage.removeItem('currentIframeUrl');
+    }
+
+    function handleSelectChange(selectElement) {
+        const url = selectElement.value;
+        if(!url) return;
+        
+        const groupIndex = selectElement.id.split('-')[1];
+        const counterSpan = document.querySelector(`#counter-${groupIndex} span`);
+        let count = parseInt(localStorage.getItem('count_' + url) || 0) + 1;
+        localStorage.setItem('count_' + url, count);
+        counterSpan.innerText = count;
+        
+        loadUrl(url);
+    }
+
+    window.onload = function() {
+        const savedUrl = localStorage.getItem('currentIframeUrl');
+        if (savedUrl) loadUrl(savedUrl);
+        
+        for(let i=1; i<=3; i++) {
+            const select = document.getElementById('select-'+i);
+            let total = 0;
+            Array.from(select.options).forEach(opt => {
+                if(opt.value) total += parseInt(localStorage.getItem('count_' + opt.value) || 0);
+            });
+            document.querySelector(`#counter-${i} span`).innerText = total;
+        }
+    }
+
+    // Bubbles logic
+    const names = ["ISC", "ISC NETWORK", "Thanh Cua", "Adam FF", "Táo Gaming"];
+    setInterval(() => {
+        const box = document.getElementById('bubble-box');
+        const b = document.createElement('div');
+        b.className = 'bubble';
+        b.innerText = names[Math.floor(Math.random()*names.length)];
+        b.style.left = Math.random()*100 + "vw";
+        b.style.width = b.style.height = Math.random()*40+50+"px";
+        box.appendChild(b);
+        setTimeout(() => b.remove(), 12000);
+    }, 2000);
+</script>
+</body>
+</html>
